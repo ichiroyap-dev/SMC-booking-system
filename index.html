@@ -1347,7 +1347,7 @@
                     </fieldset>
 
                     <div id="largePartyPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 leading-7">
-                        <p class="font-bold">超過 3 桌請電話或 LINE，並填預估桌數。</p>
+                        <p class="font-bold">超過 3 桌請電話或 LINE，並填預估桌數（線上最多 9 桌）。</p>
                         <p class="mt-1">預約成功後即保留座位，店家會再確認人數、場地與菜色。</p>
                         <p class="mt-2">
                             市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>
@@ -1793,9 +1793,9 @@
 
             if (type === 'large') {
                 tablesInput.min = 4;
-                tablesInput.max = 20;
-                if (!tablesInput.value || parseInt(tablesInput.value, 10) < 4) tablesInput.value = 4;
-                tablesLabel.textContent = '預估桌數（4 桌以上）';
+                tablesInput.max = 9;
+                if (!tablesInput.value || parseInt(tablesInput.value, 10) < 4 || parseInt(tablesInput.value, 10) > 9) tablesInput.value = 4;
+                tablesLabel.textContent = '預估桌數（4–9 桌）';
             } else if (type === 'casual') {
                 tablesInput.min = 1;
                 tablesInput.max = 3;
@@ -2477,7 +2477,11 @@
                     return;
                 }
                 if (partyType === 'large' && tableCount < 4) {
-                    alert('大型聚餐請填 4 桌以上的預估桌數，或先來電 04-2688-7895／LINE @xwg4507a。');
+                    alert('大型聚餐請填 4–9 桌的預估桌數，或先來電 04-2688-7895／LINE @xwg4507a。');
+                    return;
+                }
+                if (partyType === 'large' && tableCount > 9) {
+                    alert('線上預約最多填 9 桌。超過 9 桌請直接來電 04-2688-7895／LINE @xwg4507a 洽詢。');
                     return;
                 }
             }
