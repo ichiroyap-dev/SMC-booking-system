@@ -2439,6 +2439,32 @@
             }
         });
 
+        // 電話檢查（2026-12-10）：手機 09 開頭 10 碼，或市話含區碼（0 開頭 9～10 碼）。
+        // 可打空白、橫線、括號；+886／886 開頭自動轉成 0 開頭。星號、英文字母等一律不收。
+        // 後端 Apps Script 有同一套檢查（normalizeBookingPhone_），這裡只是先提醒客人。
+        const PHONE_FORMAT_MSG = '電話格式不正確，請填完整號碼：手機 10 碼（09 開頭，例如 0912-345-678），或市話含區碼（例如 04-2688-7895）。海外號碼請來電 04-2688-7895 訂位。';
+        function normalizeTwPhone(raw) {
+            let text = String(raw == null ? '' : raw).trim();
+            if (typeof text.normalize === 'function') text = text.normalize('NFKC');
+            text = text.replace(/[‐-―−]/g, '-');
+            if (!text || !/^[0-9\s\-().+]+$/.test(text)) return '';
+            if (text.indexOf('+') > 0 || text.split('+').length > 2) return '';
+            let digits = text.replace(/\D/g, '');
+            if (/^8860\d{8,9}$/.test(digits)) digits = digits.slice(3);
+            else if (/^886[2-9]\d{7,8}$/.test(digits)) digits = '0' + digits.slice(3);
+            if (/^9\d{8}$/.test(digits)) digits = '0' + digits;
+            if (/^09\d{8}$/.test(digits) || /^0[2-8]\d{7,8}$/.test(digits)) return digits;
+            return '';
+        }
+        // 取消表單較寬鬆：舊訂單的電話可能是早期格式，只擋星號、英文字母與太短的號碼，比對交給後端。
+        function cancelPhoneLooksValid(raw) {
+            let text = String(raw == null ? '' : raw).trim();
+            if (typeof text.normalize === 'function') text = text.normalize('NFKC');
+            text = text.replace(/[‐-―−]/g, '-');
+            if (!/^[0-9\s\-().+]+$/.test(text)) return false;
+            return text.replace(/\D/g, '').length >= 8;
+        }
+
         form.addEventListener('submit', e => {
             e.preventDefault();
             if (btn.disabled) return;
@@ -2446,9 +2472,16 @@
             const now = new Date();
             const selectedDate = dateInput.value;
             const selectedTime = timeSelect.value;
-            
+
             if (!selectedTime) {
                 alert('請選擇抵達或取餐時間！');
+                return;
+            }
+
+            const checkedPhone = normalizeTwPhone(document.getElementById('phone').value);
+            if (!checkedPhone) {
+                alert(PHONE_FORMAT_MSG);
+                document.getElementById('phone').focus();
                 return;
             }
 
@@ -2525,7 +2558,7 @@
                 action: 'book',
                 type: currentMode,
                 name: document.getElementById('name').value,
-                phone: document.getElementById('phone').value,
+                phone: checkedPhone,
                 email: document.getElementById('email').value, 
                 people: currentMode === 'dining'
                     ? document.getElementById('people').value
@@ -2609,7 +2642,13 @@
         cancelForm.addEventListener('submit', e => {
             e.preventDefault();
             if (cancelBtn.disabled) return;
-            
+
+            if (!cancelPhoneLooksValid(document.getElementById('cancelPhone').value)) {
+                alert('請填訂位時留的完整電話號碼（不要有星號或英文字母）。');
+                document.getElementById('cancelPhone').focus();
+                return;
+            }
+
             cancelBtn.disabled = true;
             cancelBtn.innerText = '正在處理取消程序...';
             msg.className = 'mt-8 p-5 rounded-xl text-center text-white bg-red-800 border border-red-900';
