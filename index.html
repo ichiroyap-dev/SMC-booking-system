@@ -73,6 +73,14 @@
         },
         {
           "@type": "OpeningHoursSpecification",
+          "description": "除夕只做外帶、不開放內用；除夕年菜取餐 12:00–16:00，請來電或 LINE 預訂",
+          "validFrom": "2027-02-05",
+          "validThrough": "2027-02-05",
+          "opens": "12:00",
+          "closes": "16:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
           "validFrom": "2027-02-10",
           "validThrough": "2027-02-10",
           "opens": "11:30",
@@ -2531,6 +2539,24 @@
             if (!/^[0-9\s\-().+]+$/.test(text)) return false;
             return text.replace(/\D/g, '').length >= 8;
         }
+
+        // 2027 春節：點送出鍵時先檢查日期（早於瀏覽器的必填檢查），擋單日期直接跳春節提示
+        function cnyBlockMessage() {
+            const d = dateInput.value;
+            if (currentMode === 'dining' && d >= '2027-02-05' && d <= '2027-02-10') {
+                return d === '2027-02-05'
+                    ? '除夕（2027/2/5）只做外帶，不開放內用。除夕年菜請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。'
+                    : '初一到初五（2027/2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
+            }
+            if (currentMode === 'takeout' && d === '2027-02-05') {
+                return '除夕（2027/2/5）官網不受理外帶訂單（含單點）。除夕年菜與外帶請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
+            }
+            return '';
+        }
+        document.getElementById('submitBtn').addEventListener('click', e => {
+            const msg = cnyBlockMessage();
+            if (msg) { e.preventDefault(); alert(msg); }
+        });
 
         form.addEventListener('submit', e => {
             e.preventDefault();
