@@ -2413,7 +2413,7 @@
                 document.getElementById('diningFields').classList.toggle('hidden', !isDining);
                 document.getElementById('takeoutFields').classList.toggle('hidden', isDining);
                 placeNoteField();
-                try { updateTimeConstraint(); } catch (e) {} // 切換內用／外帶時重算時段（春節日期規則依模式不同）
+                try { const keepTime = timeSelect.value; updateTimeConstraint(); if (keepTime && [...timeSelect.options].some(o => o.value === keepTime && !o.disabled)) timeSelect.value = keepTime; } catch (e) {} // 切換內用／外帶時重算時段（春節日期規則依模式不同），原時段仍可選就保留
             }
             
             const tabDining = document.getElementById('tabDining');
