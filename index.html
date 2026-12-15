@@ -2231,6 +2231,8 @@
             // 初一到初五（2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電或 LINE 預訂（不走線上方案）；初五 2/10（三）照常營業
             const isCnyEve = (selectedDate === '2027-02-05');
             const isCnyDine = (selectedDate >= '2027-02-06' && selectedDate <= '2027-02-10');
+            // 春節擋單日期不要求時段（讓送出時直接跳春節提示，不被瀏覽器的「請選時段」先擋）
+            timeSelect.required = !((isCnyEve) || (isCnyDine && currentMode === 'dining'));
             if (isCnyEve && currentMode === 'takeout') {
                 timeWarning.innerHTML = "🧧 除夕（2027/2/5）官網不受理外帶訂單（含單點）。除夕年菜與外帶請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。";
                 timeWarning.classList.remove('hidden');
