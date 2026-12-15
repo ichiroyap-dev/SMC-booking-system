@@ -1052,30 +1052,30 @@
             </figure>
         </section>
 
-        <!-- 2027 除夕年菜（2026-12-15 Owner 定案 FACTS_CNY2027_v2；年菜不走官網外帶表單，請來電或 LINE 預訂） -->
+        <!-- 2027 除夕年菜（2026-12-15 Owner 定案 FACTS_CNY2027_v2；年菜與初一到初五內用不走官網表單，請來電或 LINE 預訂） -->
         <section id="cny2027" class="tone-cream glass-card p-6 md:p-8 mb-8" aria-labelledby="cny2027-title">
             <p class="section-kicker mb-2">2027 LUNAR NEW YEAR</p>
             <h2 id="cny2027-title" class="brand-font text-2xl text-stone-800 mb-4">2027 洋洋得意 除夕年菜</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-base text-stone-700">
                 <div>
                     <h3 class="font-bold text-stone-800 mb-2">除夕年菜（外帶）</h3>
                     <ul class="space-y-1 leading-7">
                         <li>除夕 2027/2/5（五）</li>
-                        <li>除夕年菜七道：NT$4,800／套，限量 66 份</li>
+                        <li><b class="text-stone-800">除夕年菜七道：NT$4,800／套</b>，限量 66 份</li>
                         <li>取餐時間：除夕當天 12:00–16:00</li>
-                        <li>除夕當天只做外帶，不開放內用</li>
+                        <li><b class="text-stone-800">除夕當天只做外帶，不開放內用</b></li>
                     </ul>
                 </div>
                 <div>
                     <h3 class="font-bold text-stone-800 mb-2">年節內用桌菜</h3>
                     <ul class="space-y-1 leading-7">
-                        <li>初一到初五（2027/2/6–2/10）：NT$5,200／桌</li>
+                        <li><b class="text-stone-800">初一到初五（2027/2/6–2/10）：NT$5,200／桌</b></li>
                         <li>無菜單合菜料理・沒有菜單可以點</li>
                         <li>春節期間週三照常營業</li>
                     </ul>
                 </div>
             </div>
-            <p class="mt-6 text-sm text-stone-700 leading-7"><b class="text-stone-800">除夕年菜請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。初一到初五內用可<a href="#booking-section" onclick="switchMode('dining')" class="contact-link">線上訂位</a>。</p>
+            <p class="mt-6 text-base text-stone-700 leading-8"><b class="text-stone-800">除夕年菜與初一到初五內用，請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。官網訂位表單不受理除夕年菜與初一到初五內用。</p>
         </section>
 
         <!-- 預約須知 -->
@@ -2212,11 +2212,20 @@
             
             const dateParts = selectedDate.split('-');
             const checkDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-            // 2027 春節（2026-12-15 Owner 定案）：除夕 2/5 只做外帶、不開放內用；初五 2/10（三）照常營業
-            if (selectedDate === '2027-02-05' && currentMode === 'dining') {
+            // 2027 春節（2026-12-15 Owner 定案）：除夕 2/5 只做外帶、不開放內用，外帶取餐 12:00–16:00；
+            // 初一到初五（2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電或 LINE 預訂（不走線上方案）；初五 2/10（三）照常營業
+            const isCnyEve = (selectedDate === '2027-02-05');
+            const isCnyDine = (selectedDate >= '2027-02-06' && selectedDate <= '2027-02-10');
+            if (isCnyEve && currentMode === 'dining') {
                 timeWarning.innerHTML = "🧧 除夕（2027/2/5）只做外帶，不開放內用。除夕年菜請來電或傳 LINE 預訂。";
                 timeWarning.classList.remove('hidden');
                 timeSelect.innerHTML = '<option value="" disabled selected>除夕不開放內用</option>';
+                return;
+            }
+            if (isCnyDine && currentMode === 'dining') {
+                timeWarning.innerHTML = "🏮 初一到初五（2027/2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。";
+                timeWarning.classList.remove('hidden');
+                timeSelect.innerHTML = '<option value="" disabled selected>年節內用請來電或 LINE 預訂</option>';
                 return;
             }
             if (checkDate.getDay() === 3 && selectedDate !== '2027-02-10') {
@@ -2245,6 +2254,12 @@
                 availableSlots = [...lunchSlots, ...dinnerSlots];
             }
             
+            if (isCnyEve && selectedDate !== todayStr) {
+                availableSlots = ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00'];
+                timeWarning.innerHTML = "🧧 除夕外帶取餐時間 12:00–16:00。除夕年菜（NT$4,800／套）請來電或傳 LINE 預訂，不在此表單。";
+                timeWarning.classList.remove('hidden');
+            }
+
             if (availableSlots.length === 0) {
                 timeSelect.innerHTML = '<option value="" disabled selected>今日預訂已截止</option>';
             } else {
@@ -2383,6 +2398,7 @@
                 document.getElementById('diningFields').classList.toggle('hidden', !isDining);
                 document.getElementById('takeoutFields').classList.toggle('hidden', isDining);
                 placeNoteField();
+                try { updateTimeConstraint(); } catch (e) {} // 切換內用／外帶時重算時段（春節日期規則依模式不同）
             }
             
             const tabDining = document.getElementById('tabDining');
