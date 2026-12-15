@@ -2232,6 +2232,7 @@
             if (!selectedDate) {
                 timeSelect.innerHTML = '<option value="" disabled selected>請先選擇日期</option>';
                 timeWarning.classList.add('hidden');
+                timeSelect.required = true;
                 return;
             }
             
@@ -2568,17 +2569,9 @@
             const selectedDate = dateInput.value;
             const selectedTime = timeSelect.value;
 
-            // 2027 春節防線（切換頁籤或其他途徑繞過時段選單時再擋一次）
-            if (currentMode === 'dining' && selectedDate >= '2027-02-05' && selectedDate <= '2027-02-10') {
-                alert(selectedDate === '2027-02-05'
-                    ? '除夕（2027/2/5）只做外帶，不開放內用。除夕年菜請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。'
-                    : '初一到初五（2027/2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。');
-                return;
-            }
-            if (currentMode === 'takeout' && selectedDate === '2027-02-05') {
-                alert('除夕（2027/2/5）官網不受理外帶訂單（含單點）。除夕年菜與外帶請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。');
-                return;
-            }
+            // 2027 春節防線（切換頁籤或其他途徑繞過時段選單時再擋一次；文案與送出鍵共用 cnyBlockMessage）
+            const cnyMsg = cnyBlockMessage();
+            if (cnyMsg) { alert(cnyMsg); return; }
             if (!selectedTime) {
                 alert('請選擇抵達或取餐時間！');
                 return;
