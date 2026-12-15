@@ -1010,6 +1010,7 @@
             </a>
             <nav class="site-nav flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="主要">
                 <a href="./" aria-current="page">首頁</a>
+                <a href="#cny2027">除夕年菜</a>
                 <a href="#featured-dishes">招牌菜色</a>
                 <a href="#menu">菜單價格</a>
                 <a href="#group-dining">團體聚餐</a>
@@ -1049,6 +1050,32 @@
                 <img src="hero-chicken-v1.png" alt="水美土雞城招牌甕窯雞" loading="eager">
                 <figcaption class="hero-photo-caption">招牌甕窯雞<br>外皮焦香、肉質鮮嫩，請先預訂。</figcaption>
             </figure>
+        </section>
+
+        <!-- 2027 除夕年菜（2026-12-15 Owner 定案 FACTS_CNY2027_v2；年菜不走官網外帶表單，請來電或 LINE 預訂） -->
+        <section id="cny2027" class="tone-cream glass-card p-6 md:p-8 mb-8" aria-labelledby="cny2027-title">
+            <p class="section-kicker mb-2">2027 LUNAR NEW YEAR</p>
+            <h2 id="cny2027-title" class="brand-font text-2xl text-stone-800 mb-4">2027 洋洋得意 除夕年菜</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700">
+                <div>
+                    <h3 class="font-bold text-stone-800 mb-2">除夕年菜（外帶）</h3>
+                    <ul class="space-y-1 leading-7">
+                        <li>除夕 2027/2/5（五）</li>
+                        <li>除夕年菜七道：NT$4,800／套，限量 66 份</li>
+                        <li>取餐時間：除夕當天 12:00–16:00</li>
+                        <li>除夕當天只做外帶，不開放內用</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-stone-800 mb-2">年節內用桌菜</h3>
+                    <ul class="space-y-1 leading-7">
+                        <li>初一到初五（2027/2/6–2/10）：NT$5,200／桌</li>
+                        <li>無菜單合菜料理・沒有菜單可以點</li>
+                        <li>春節期間週三照常營業</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="mt-6 text-sm text-stone-700 leading-7"><b class="text-stone-800">除夕年菜請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。初一到初五內用可<a href="#booking-section" onclick="switchMode('dining')" class="contact-link">線上訂位</a>。</p>
         </section>
 
         <!-- 預約須知 -->
@@ -2185,7 +2212,14 @@
             
             const dateParts = selectedDate.split('-');
             const checkDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-            if (checkDate.getDay() === 3) {
+            // 2027 春節（2026-12-15 Owner 定案）：除夕 2/5 只做外帶、不開放內用；初五 2/10（三）照常營業
+            if (selectedDate === '2027-02-05' && currentMode === 'dining') {
+                timeWarning.innerHTML = "🧧 除夕（2027/2/5）只做外帶，不開放內用。除夕年菜請來電或傳 LINE 預訂。";
+                timeWarning.classList.remove('hidden');
+                timeSelect.innerHTML = '<option value="" disabled selected>除夕不開放內用</option>';
+                return;
+            }
+            if (checkDate.getDay() === 3 && selectedDate !== '2027-02-10') {
                 timeWarning.innerHTML = "🐔 星期三為本店固定公休日，線上系統不開放預訂。如有特殊需求請直接來電詢問。";
                 timeWarning.classList.remove('hidden');
                 timeSelect.innerHTML = '<option value="" disabled selected>週三公休不開放</option>';
