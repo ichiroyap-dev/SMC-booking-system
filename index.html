@@ -2554,7 +2554,8 @@
                     : '初一到初五（2027/2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
             }
             if (currentMode === 'takeout' && d >= '2027-02-06' && d <= '2027-02-10' &&
-                Array.from(document.querySelectorAll('input[data-item^="外帶桌菜"]')).some(i => (parseInt(i.value, 10) || 0) > 0)) {
+                (Array.from(document.querySelectorAll('input[data-item^="外帶桌菜"]')).some(i => (parseInt(i.value, 10) || 0) > 0) ||   // 依外帶桌菜品項名稱比對（品項改名要一起改）
+                 /桌菜|整桌|合菜/.test((document.getElementById('customItem') || {}).value || ''))) {   // 「其他加點品項」自由填寫的桌菜也擋
                 return '初一到初五（2027/2/6–2/10）年節外帶桌菜 NT$5,200／桌，初二中午限量 10 桌，官網不受理，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。外帶烤雞與單點照常可在官網預訂。';
             }
             if (currentMode === 'takeout' && d === '2027-02-05') {
