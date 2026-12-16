@@ -1091,15 +1091,16 @@
                     </ul>
                 </div>
                 <div>
-                    <h3 class="font-bold text-stone-800 mb-2">年節內用桌菜</h3>
+                    <h3 class="font-bold text-stone-800 mb-2">年節桌菜（初一到初五 <span class="whitespace-nowrap">2027/2/6–2/10</span>）</h3>
                     <ul class="space-y-1 leading-7">
-                        <li><b class="text-stone-800">初一到初五（2027/2/6–2/10）：<span class="whitespace-nowrap">NT$5,200／桌</span></b></li>
+                        <li><b class="text-stone-800">內用桌菜：<span class="whitespace-nowrap">NT$5,200／桌</span></b></li>
+                        <li><b class="text-stone-800">外帶桌菜：<span class="whitespace-nowrap">NT$5,200／桌</span></b>，<span class="whitespace-nowrap">初二中午限量 10 桌</span></li>
                         <li>無菜單合菜料理・沒有菜單可以點</li>
                         <li>春節期間週三照常營業</li>
                     </ul>
                 </div>
             </div>
-            <p class="mt-6 text-base text-stone-700 leading-8"><b class="text-stone-800">除夕年菜、除夕當天外帶與初一到初五內用，請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。官網表單不受理除夕（2/5）訂單（含外帶單點）與初一到初五內用。</p>
+            <p class="mt-6 text-base text-stone-700 leading-8"><b class="text-stone-800">除夕年菜、除夕當天外帶，以及初一到初五的內用與外帶桌菜，請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。官網表單不受理除夕（2/5）訂單（含外帶單點），以及初一到初五的內用與外帶桌菜（外帶烤雞與單點照常可在官網預訂）。</p>
         </section>
 
         <!-- 預約須知 -->
@@ -1519,6 +1520,7 @@
                             </div>
                         </div>
                         <p class="takeout-cat">外帶桌菜（原則每桌含烤雞一隻）</p>
+                        <p class="text-xs text-stone-500 mb-2">初一到初五（2027/2/6–2/10）年節外帶桌菜 <span class="whitespace-nowrap">NT$5,200／桌</span>、<span class="whitespace-nowrap">初二中午限量 10 桌</span>，請來電或 LINE 預訂。</p>
                         <div class="takeout-row">
                             <div class="takeout-row-info">
                                 <span class="takeout-name">外帶桌菜</span>
@@ -2550,6 +2552,10 @@
                 return d === '2027-02-05'
                     ? '除夕（2027/2/5）只做外帶，不開放內用。除夕年菜請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。'
                     : '初一到初五（2027/2/6–2/10）年節內用桌菜 NT$5,200／桌，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
+            }
+            if (currentMode === 'takeout' && d >= '2027-02-06' && d <= '2027-02-10' &&
+                Array.from(document.querySelectorAll('input[data-item^="外帶桌菜"]')).some(i => (parseInt(i.value, 10) || 0) > 0)) {
+                return '初一到初五（2027/2/6–2/10）年節外帶桌菜 NT$5,200／桌，初二中午限量 10 桌，官網不受理，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。外帶烤雞與單點照常可在官網預訂。';
             }
             if (currentMode === 'takeout' && d === '2027-02-05') {
                 return '除夕（2027/2/5）官網不受理外帶訂單（含單點）。除夕年菜與外帶請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
