@@ -1359,7 +1359,7 @@
                 <span class="mr-3" id="formTitleIcon">📅</span> <span id="formTitleText">內用訂位</span>
             </h2>
 
-            <p id="bookingSubmitNotice" class="mb-4 text-sm text-stone-600 leading-7">預約成功後即保留座位，店家將來電確認細節，請保持電話暢通。午餐請於前一天、晚餐請於當日13:00前完成線上預訂。</p>
+            <p id="bookingSubmitNotice" class="mb-4 text-sm text-stone-600 leading-7">預約成功後即保留座位，店家將來電確認細節，請保持電話暢通。午餐請於前一天 21:00 前、晚餐請於當日 13:00 前完成線上預訂。</p>
             
             <!-- 預訂表單 (內用與外帶) -->
             <form id="bookingForm" class="grid grid-cols-1 gap-6">
@@ -2149,8 +2149,8 @@
         }
 
         const receivedTitle = '預約申請已收到';
-        const diningSubmitNotice = '預約成功後即保留座位，店家將來電確認細節，請保持電話暢通。午餐請於前一天、晚餐請於當日13:00前完成線上預訂。';
-        const takeoutSubmitNotice = '送出後，本店會再來電確認品項、數量與取餐細節，請保持電話暢通。午餐需前一日、晚餐需當日 13:00 前完成線上預訂。';
+        const diningSubmitNotice = '預約成功後即保留座位，店家將來電確認細節，請保持電話暢通。午餐請於前一天 21:00 前、晚餐請於當日 13:00 前完成線上預訂。';
+        const takeoutSubmitNotice = '送出後，本店會再來電確認品項、數量與取餐細節，請保持電話暢通。午餐需前一日 21:00 前、晚餐需當日 13:00 前完成線上預訂。';
         const diningReceivedBody = '預約成功，座位已保留。本店會再電話確認細節，請保持電話暢通。';
         const takeoutReceivedBody = '送出後，本店會再來電確認品項、數量與取餐細節，請保持電話暢通。';
         const receiptExtra = '請下載或截圖保存訂單編號，線上取消時需要。若要改期、改人數或沒有編號，請用姓名、電話與原訂日期直接電話或 LINE，不必先取消再重訂。';
@@ -2217,17 +2217,50 @@
         const timeSelect = document.getElementById('time');
         const timeWarning = document.getElementById('timeWarning');
 
-        function getLocalTodayStr() {
-            const now = new Date();
-            const tzOffset = now.getTimezoneOffset() * 60000;
-            return new Date(now.getTime() - tzOffset).toISOString().split('T')[0];
+        // 一律用台灣時間，而且每次用到都重算（分頁放到隔天、客人在國外都不會算錯）
+        function taipeiNow() {
+            const iso = new Date(Date.now() + 8 * 3600000).toISOString();
+            const tomorrow = new Date(Date.now() + 32 * 3600000).toISOString().slice(0, 10);
+            return { today: iso.slice(0, 10), tomorrow: tomorrow, hour: parseInt(iso.slice(11, 13), 10) };
         }
 
-        const todayStr = getLocalTodayStr();
-        dateInput.setAttribute('min', todayStr);
+        // 線上截止：中午＝前一天 21:00，晚上＝當日 13:00（和 LINE、後端相同）。可以訂回傳空字串
+        function onlineCutoffMessage(date, time) {
+            const now = taipeiNow();
+            const lunch = parseInt(time.split(':')[0], 10) < 15;
+            if (date < now.today) return '這個日期已經過了，請重新選擇日期。';
+            if (lunch && (date === now.today || (date === now.tomorrow && now.hour >= 21))) {
+                return '🐔 【預訂失敗】線上午餐需於前一天 21:00 前完成預訂。\n如需臨時訂位，請直接來電詢問 04-2688-7895，感謝您！';
+            }
+            if (!lunch && date === now.today && now.hour >= 13) {
+                return '🐔 【預訂失敗】今日線上晚餐需於 13:00 前完成預訂。\n如需當天臨時訂位，請直接來電詢問 04-2688-7895，感謝您！';
+            }
+            return '';
+        }
+
+        // 分頁放著換日，或過了截止時間：更新可選日期與時段；已過的日期清掉請客人重選，仍可用的時段保留
+        function refreshBookingDates() {
+            const now = taipeiNow();
+            dateInput.setAttribute('min', now.today);
+            if (!dateInput.value) return;
+            if (dateInput.value < now.today) {
+                dateInput.value = '';
+                updateTimeConstraint();
+                timeWarning.innerHTML = '⚠️ 原本選的日期已經過了，請重新選擇日期。';
+                timeWarning.classList.remove('hidden');
+                return;
+            }
+            const keep = timeSelect.value;
+            updateTimeConstraint();
+            if (keep && Array.from(timeSelect.options).some(o => o.value === keep)) timeSelect.value = keep;
+        }
+        dateInput.setAttribute('min', taipeiNow().today);
+        dateInput.addEventListener('focus', () => dateInput.setAttribute('min', taipeiNow().today));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && !btn.disabled) refreshBookingDates(); });
+        window.addEventListener('pageshow', e => { if (e.persisted && !btn.disabled) refreshBookingDates(); });
 
         function updateTimeConstraint() {
-            const now = new Date();
+            const now = taipeiNow();
             const selectedDate = dateInput.value;
             
             timeSelect.innerHTML = "";
@@ -2276,9 +2309,8 @@
             const dinnerSlots = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
             let availableSlots = [];
             
-            if (selectedDate === todayStr) {
-                const currentHour = now.getHours();
-                if (currentHour >= 13) {
+            if (selectedDate === now.today) {
+                if (now.hour >= 13) {
                     timeWarning.innerHTML = "⚠️ 今日線上預訂已全數截止。<br><span class='text-stone-600'>如需當天臨時訂位，請直接來電詢問。</span>";
                     timeWarning.classList.remove('hidden');
                 } else {
@@ -2286,6 +2318,10 @@
                     timeWarning.classList.remove('hidden');
                     availableSlots = [...dinnerSlots];
                 }
+            } else if (selectedDate === now.tomorrow && now.hour >= 21) {
+                timeWarning.innerHTML = "⚠️ 明日午餐線上預訂已於今晚 21:00 截止 (目前僅開放預訂明日晚餐)。<br><span class='text-stone-600'>如需臨時訂位，請直接來電詢問。</span>";
+                timeWarning.classList.remove('hidden');
+                availableSlots = [...dinnerSlots];
             } else {
                 timeWarning.classList.add('hidden');
                 availableSlots = [...lunchSlots, ...dinnerSlots];
@@ -2573,7 +2609,6 @@
             e.preventDefault();
             if (btn.disabled) return;
 
-            const now = new Date();
             const selectedDate = dateInput.value;
             const selectedTime = timeSelect.value;
 
@@ -2626,19 +2661,11 @@
                 }
             }
 
-            if (selectedDate === todayStr) {
-                const currentHour = now.getHours();
-                const selectedHour = parseInt(selectedTime.split(':')[0]);
-                
-                if (selectedHour < 15) {
-                    alert('🐔 【預訂失敗】線上午餐需提前一天預訂。\n如需當天臨時訂位，請直接來電詢問 04-2688-7895，感謝您！');
-                    return; 
-                }
-                
-                if (currentHour >= 13) {
-                    alert('🐔 【預訂失敗】今日線上晚餐需於 13:00 前完成預訂。\n如需當天臨時訂位，請直接來電詢問 04-2688-7895，感謝您！');
-                    return; 
-                }
+            const cutoffMsg = onlineCutoffMessage(selectedDate, selectedTime);
+            if (cutoffMsg) {
+                alert(cutoffMsg);
+                refreshBookingDates();
+                return;
             }
 
             btn.disabled = true;
@@ -2737,6 +2764,13 @@
                         }
                     }
                     recordBookingSubmission(orderId, attribution);
+                } else if (res && res.error_code === 'BOOKING_RULE') {
+                    // 後端明確擋下（公休、已過、已截止、年節）：沒有成立，可以改日期再送
+                    btn.disabled = false;
+                    btn.innerText = '送出預約申請';
+                    msg.className = 'mt-8 p-5 rounded-xl text-left text-red-700 bg-red-50 border border-red-100 leading-relaxed whitespace-pre-line';
+                    msg.textContent = '這筆預約沒有成立，請修改後再送出。\n' + String(res.message || '');
+                    refreshBookingDates();
                 } else {
                     showUncertainResult(btn, '預約申請', res && res.message);
                 }
