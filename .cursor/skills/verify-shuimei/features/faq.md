@@ -7,6 +7,7 @@
 - `faq-nav` 從首頁主要導覽打開常見問題。
 - `faq-direct` 直接打開 `/faq.html`。
 - `faq-walkin` 展開「需要預約嗎？臨時來店可以用餐嗎？」
+- `faq-takeout-items` 展開「可以外帶哪些餐點？」，答案含平時烤雞價與初一到初五烤雞價。
 - `faq-return` 從常見問題的「線上預約」回到首頁內用表單。
 
 ## How to get to it (user POV)
@@ -26,6 +27,7 @@ Preconditions:
 - **直接入口。** 執行 `browser open --path /faq.html`。同樣看得到標題「常見問題」。
 - **錨點入口。** 執行 `browser open --path "/faq.html#faq-walkin"`。`browser attr --selector "#faq-walkin" --name open` 必須成功，值是空字串，代表 `open` 屬性在。接著 `browser text --selector "#faq-walkin"` 含「請先訂位再出發」。
 - **展開題目。** 從收合的 `/faq.html` 執行 `browser click --selector "#faq-walkin > summary"`。`browser attr --selector "#faq-walkin" --name open` 再次成功。展開前這個屬性指令會失敗。
+- **外帶品項。** 執行 `browser open --path /faq.html`，再 `browser click --selector "#faq-takeout-items > summary"`。`browser attr --selector "#faq-takeout-items" --name open` 成功。`browser text --selector "#faq-takeout-items"` 含「預約限定甕窯雞（$1,000／隻；初一到初五 $1,200／隻）」，且仍含「2027 除夕 2/5 官網不受理外帶訂單」。
 - **回預約。** 執行 `browser click --role link --name "線上預約"`。首頁 `#formTitleText` 是 `內用訂位`。
 - **證明。** 在題目展開後執行 `browser snapshot --aria --path faq/walkin.aria.txt`、`browser screenshot --path faq/walkin.png`、`network --expect-no-booking`。快照要有「常見問題」與「請先訂位再出發」。
 
