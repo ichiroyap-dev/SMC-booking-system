@@ -1115,7 +1115,7 @@
                     </ul>
                 </div>
             </div>
-            <p class="mt-6 text-base text-stone-700 leading-8"><b class="text-stone-800">除夕年菜、除夕當天外帶，以及初一到初五的內用與外帶桌菜，請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。官網表單不受理除夕（2/5）訂單（含外帶單點），以及初一到初五的內用與外帶桌菜（外帶烤雞與單點照常可在官網預訂）。</p>
+            <p class="mt-6 text-base text-stone-700 leading-8"><b class="text-stone-800">除夕年菜、除夕當天外帶，以及初一到初五的內用與外帶桌菜，請來電或傳 LINE 預訂</b>，由店家登記確認：市話 <a href="tel:0426887895" class="contact-link">04-2688-7895</a>、手機 <a href="tel:0912623297" class="contact-link">0912-623297</a>、官方 LINE <a href="https://line.me/R/ti/p/@xwg4507a" target="_blank" rel="noopener noreferrer" class="contact-link">@xwg4507a</a>。官網表單不受理除夕（2/5）訂單（含外帶單點），以及初一到初五的內用與外帶桌菜。初一到初五的外帶烤雞與單點可在官網送出預訂，需等店員核對確認後才算成立。</p>
         </section>
 
         <!-- 預約須知 -->
@@ -1273,7 +1273,7 @@
                 <div>
                     <h3 class="font-bold text-stone-800 mb-2">外帶預約</h3>
                     <ul class="space-y-1 leading-7">
-                        <li>預約限定甕窯雞（烤雞）：NT$1,000／隻</li>
+                        <li>預約限定甕窯雞（烤雞）：NT$1,000／隻；初一到初五（2027/2/6–2/10）NT$1,200／隻</li>
                         <li>外帶桌菜：NT$4,500／5,000／5,500 每桌（原則每桌含烤雞一隻）</li>
                         <li>雞汁炒米粉、炸客家婆菜、炒三杯米血：各 NT$350／份</li>
                         <li>自養土雞滴雞精（冷凍）：NT$220／包</li>
@@ -1528,7 +1528,7 @@
                         <div class="takeout-row is-signature">
                             <div class="takeout-row-info">
                                 <span class="takeout-name">預約限定甕窯雞</span>
-                                <span class="takeout-meta">NT$1,000／隻</span>
+                                <span class="takeout-meta">NT$1,000／隻（初一到初五 NT$1,200／隻）</span>
                             </div>
                             <div class="takeout-stepper">
                                 <button type="button" class="step-btn" data-step="-1" aria-label="減少預約限定甕窯雞">−</button>
@@ -1656,6 +1656,7 @@
                         <ul id="takeoutSummaryList" class="mt-2 space-y-1 text-stone-700"></ul>
                         <p id="takeoutSummaryEmpty" class="mt-2 text-sm text-stone-500">尚未選擇品項。</p>
                         <p id="takeoutSummaryTotal" class="mt-3 hidden text-sm font-bold text-orange-950"></p>
+                        <p id="takeoutCnyChickenNote" class="mt-2 hidden text-[11px] text-stone-500 leading-5">初一到初五外帶烤雞 NT$1,200／隻</p>
                         <p id="takeoutWeighNote" class="mt-2 hidden text-[11px] text-stone-500 leading-5">按斤品項為估重下單／到店實秤，預估金額僅供參考。</p>
                     </div>
                     <div>
@@ -2086,6 +2087,18 @@
             return 'NT$' + Number(amount).toLocaleString('zh-TW');
         }
 
+        function isCnyTakeoutChickenDate(dateStr) {
+            return Boolean(dateStr) && dateStr >= '2027-02-06' && dateStr <= '2027-02-10';
+        }
+
+        function takeoutItemUnitPrice(el) {
+            const listed = parseInt(el.getAttribute('data-price'), 10) || 0;
+            if (el.getAttribute('data-item') !== '桶仔雞') return listed;
+            const dateEl = document.getElementById('date');
+            const selectedDate = dateEl ? dateEl.value : '';
+            return isCnyTakeoutChickenDate(selectedDate) ? 1200 : listed;
+        }
+
         function updateTakeoutSummary() {
             const list = document.getElementById('takeoutSummaryList');
             const empty = document.getElementById('takeoutSummaryEmpty');
@@ -2100,7 +2113,7 @@
                 if (qty <= 0) return;
                 count += 1;
                 const unit = el.getAttribute('data-unit') || '份';
-                const price = parseInt(el.getAttribute('data-price'), 10) || 0;
+                const price = takeoutItemUnitPrice(el);
                 const weigh = el.getAttribute('data-weigh') === '1';
                 if (weigh) hasWeigh = true;
                 const line = document.createElement('li');
@@ -2126,6 +2139,9 @@
             totalEl.classList.toggle('hidden', count === 0);
             const weighNote = document.getElementById('takeoutWeighNote');
             if (weighNote) weighNote.classList.toggle('hidden', !hasWeigh);
+            const dateEl = document.getElementById('date');
+            const cnyNote = document.getElementById('takeoutCnyChickenNote');
+            if (cnyNote) cnyNote.classList.toggle('hidden', !isCnyTakeoutChickenDate(dateEl ? dateEl.value : ''));
             if (count > 0) {
                 totalEl.textContent = hasWeigh
                     ? `預估小計 ${formatNtd(total)}（含按斤估重，到店實秤）`
@@ -2273,6 +2289,7 @@
             if (dateInput.value < now.today) {
                 dateInput.value = '';
                 updateTimeConstraint();
+                updateTakeoutSummary();
                 timeWarning.innerHTML = '⚠️ 原本選的日期已經過了，請重新選擇日期。';
                 timeWarning.classList.remove('hidden');
                 return;
@@ -2367,7 +2384,11 @@
             }
         }
 
-        dateInput.addEventListener('change', updateTimeConstraint);
+        dateInput.addEventListener('change', () => {
+            updateTimeConstraint();
+            updateTakeoutSummary();
+        });
+        dateInput.addEventListener('input', updateTakeoutSummary);
 
         function hashForMode(mode) {
             if (mode === 'takeout') return '#takeout';
@@ -2493,6 +2514,7 @@
                 document.getElementById('takeoutFields').classList.toggle('hidden', isDining);
                 placeNoteField();
                 try { const keepTime = timeSelect.value; updateTimeConstraint(); if (keepTime && [...timeSelect.options].some(o => o.value === keepTime && !o.disabled)) timeSelect.value = keepTime; } catch (e) {} // 切換內用／外帶時重算時段（春節日期規則依模式不同），原時段仍可選就保留
+                if (isTakeout) updateTakeoutSummary();
             }
             
             const tabDining = document.getElementById('tabDining');
@@ -2620,7 +2642,7 @@
             if (currentMode === 'takeout' && d >= '2027-02-06' && d <= '2027-02-10' &&
                 (Array.from(document.querySelectorAll('input[data-item^="外帶桌菜"]')).some(i => (parseInt(i.value, 10) || 0) > 0) ||   // 依外帶桌菜品項名稱比對（品項改名要一起改）
                  /桌菜|整桌|合菜/.test((document.getElementById('customItem') || {}).value || ''))) {   // 「其他加點品項」自由填寫的桌菜也擋
-                return '初一到初五（2027/2/6–2/10）年節外帶桌菜 NT$5,200／桌，初二中午限量 10 桌，官網不受理，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。外帶烤雞與單點照常可在官網預訂。';
+                return '初一到初五（2027/2/6–2/10）年節外帶桌菜 NT$5,200／桌，初二中午限量 10 桌，官網不受理，請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。初一到初五的外帶烤雞與單點可在官網送出預訂，需等店員核對確認後才算成立。';
             }
             if (currentMode === 'takeout' && d === '2027-02-05') {
                 return '除夕（2027/2/5）官網不受理外帶訂單（含單點）。除夕年菜與外帶請來電 04-2688-7895、0912-623297 或傳官方 LINE @xwg4507a 預訂。';
